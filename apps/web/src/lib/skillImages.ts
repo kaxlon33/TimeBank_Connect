@@ -10,6 +10,7 @@ const BY_TITLE: [RegExp, string][] = [
   [/kueh|baking|cake/i, 'baking'],
   [/cook|burmese|recipe/i, 'cooking'],
   [/garden|plant|weed/i, 'garden'],
+  [/paint|watercolou?r|drawing|sketch|\bart\b/i, 'painting'],
   [/guitar|music|piano/i, 'guitar'],
   [/yoga|stretch|fitness/i, 'yoga'],
   [/flat-pack|furniture|assembly|wardrobe/i, 'furniture'],
