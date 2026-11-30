@@ -197,7 +197,7 @@ export interface NearbyHelper {
   lat: number
   lng: number
   available_now: boolean
-  skills: Pick<Skill, 'id' | 'title'>[]
+  skills: (Pick<Skill, 'id' | 'title'> & { image_url?: string | null })[]
 }
 
 export interface AdminStats {

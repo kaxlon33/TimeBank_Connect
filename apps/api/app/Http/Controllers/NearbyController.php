@@ -10,6 +10,7 @@ use App\Services\UserStatsService;
 use App\Support\Geo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class NearbyController extends Controller
 {
@@ -58,7 +59,12 @@ class NearbyController extends Controller
                 'lat' => round($pinLat, 5),
                 'lng' => round($pinLng, 5),
                 'available_now' => $this->isFreeNow($u),
-                'skills' => $u->skills->map(fn ($s) => ['id' => $s->id, 'title' => $s->title])->values(),
+                // The picture the member uploaded (or null), so the map card shows it instead of a default.
+                'skills' => $u->skills->map(fn ($s) => [
+                    'id' => $s->id,
+                    'title' => $s->title,
+                    'image_url' => $s->image_path ? Storage::disk('public')->url($s->image_path) : null,
+                ])->values(),
             ];
         })
             ->filter(fn ($h) => $h['distance_km'] <= $radius && count($h['skills']) > 0)
