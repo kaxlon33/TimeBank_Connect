@@ -6,11 +6,6 @@ import { AuthScene } from '@/features/auth/AuthScene'
 import { api, ApiError } from '@/lib/api'
 import { describedBy } from '@/lib/forms'
 
-const demo = [
-  { label: 'Tom', role: 'Member', email: 'tom@timebank.test' },
-  { label: 'Admin', role: 'Moderator', email: 'admin@timebank.test' },
-]
-
 export function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -67,29 +62,6 @@ export function LoginPage() {
         Welcome back
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">Log in to ask for help or offer your time.</p>
-
-      <div className="mt-5">
-        <p className="text-xs font-semibold text-muted-foreground">Try a demo account</p>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {demo.map((d) => (
-            <button
-              key={d.email}
-              type="button"
-              onClick={() => {
-                setEmail(d.email)
-                setPassword('password')
-                setErrs({})
-                setError(null)
-              }}
-              className="press inline-flex h-11 items-center gap-2 rounded-full border border-stone-200 bg-card pr-4 pl-1.5 text-sm transition-colors hover:border-wine-600/40 hover:bg-primary-soft"
-            >
-              <span className="grid size-8 place-items-center rounded-full bg-wine-700 text-[0.7rem] font-bold text-wine-on">{d.label.slice(0, 2).toUpperCase()}</span>
-              <span className="font-semibold">{d.label}</span>
-              <span className="text-muted-foreground">{d.role}</span>
-            </button>
-          ))}
-        </div>
-      </div>
 
       {error ? (
         <p role="alert" className="mt-4 rounded-[12px] bg-status-declined-bg px-3 py-2.5 text-sm font-semibold text-status-declined">
