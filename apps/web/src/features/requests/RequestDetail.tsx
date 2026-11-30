@@ -167,7 +167,6 @@ export function RequestDetail({ request: r, box, balance, busy, error, onAction,
         Remove from my list
       </ActionButton>
     )
-    note = 'Only removes it from your list. The other person still sees it.'
   }
   if (r.status === 'completed' && !r.reviewed_by_me) {
     actions = (
