@@ -24,8 +24,7 @@ export function skillKind(title: string): SkillKind {
   return 'quick'
 }
 
-export function matchesFilters(h: NearbyHelper, text: string, chip: string | null, availableNow: boolean): boolean {
-  if (availableNow && !h.available_now) return false
+export function matchesFilters(h: NearbyHelper, text: string, chip: string | null): boolean {
   if (chip) {
     const c = NEARBY_CHIPS.find((x) => x.id === chip)
     if (c && !h.skills.some((s) => c.test.test(s.title))) return false

@@ -12,8 +12,6 @@ interface Props {
   onRadius: (r: Radius) => void
   chip: string | null
   onChip: (id: string | null) => void
-  availableNow: boolean
-  onAvailableNow: (v: boolean) => void
   /** One horizontal toolbar for the list view, instead of the stacked floating panel on the map. */
   bar?: boolean
 }
@@ -94,43 +92,14 @@ function Chips({ chip, onChip }: Pick<Props, 'chip' | 'onChip'>) {
   )
 }
 
-function AvailableSwitch({ availableNow, onAvailableNow }: Pick<Props, 'availableNow' | 'onAvailableNow'>) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <span id="available-now-label" className="text-sm font-bold">
-        Available now
-      </span>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={availableNow}
-        aria-labelledby="available-now-label"
-        onClick={() => onAvailableNow(!availableNow)}
-        className={cn(
-          'press relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200',
-          availableNow ? 'bg-wine-700' : 'bg-stone-300',
-        )}
-      >
-        <span
-          className={cn(
-            'absolute top-1 left-1 size-5 rounded-full bg-white shadow-card transition-transform duration-200',
-            availableNow && 'translate-x-5',
-          )}
-        />
-      </button>
-    </div>
-  )
-}
-
-/** Search, distance, category chips and the "available now" switch. */
-export function FilterPanel({ text, onText, radius, onRadius, chip, onChip, availableNow, onAvailableNow, bar = false }: Props) {
+/** Search, distance and category chips. */
+export function FilterPanel({ text, onText, radius, onRadius, chip, onChip, bar = false }: Props) {
   if (bar) {
     return (
       <section aria-label="Filter helpers" className="rounded-[28px] border bg-card p-4 shadow-card sm:p-5">
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:items-center lg:gap-6">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-6">
           <SearchBox text={text} onText={onText} />
           <DistancePills radius={radius} onRadius={onRadius} className="lg:w-[300px]" />
-          <AvailableSwitch availableNow={availableNow} onAvailableNow={onAvailableNow} />
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-t pt-4">
           <span className="text-xs font-bold text-muted-foreground">Skill type</span>
@@ -147,9 +116,6 @@ export function FilterPanel({ text, onText, radius, onRadius, chip, onChip, avai
       <DistancePills radius={radius} onRadius={onRadius} className="mt-2" />
       <div className="mt-3.5">
         <Chips chip={chip} onChip={onChip} />
-      </div>
-      <div className="mt-4">
-        <AvailableSwitch availableNow={availableNow} onAvailableNow={onAvailableNow} />
       </div>
     </section>
   )

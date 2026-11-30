@@ -32,13 +32,11 @@ export function NearbyPage() {
   const [radius, setRadius] = usePersistentState<Radius>('nearby.radius', 10, (v) => RADII.some((r) => r === v))
   const [text, setText] = useState('')
   const [chip, setChip] = useState<string | null>(null)
-  const [availableNow, setAvailableNow] = useState(false)
   const [sort, setSort] = usePersistentState<Sort>('nearby.sort', 'nearest', (v) => v === 'nearest' || v === 'rated')
   const [selected, setSelected] = useState<number | string | null>(null)
   const [point, setPoint] = useState<{ x: number; y: number } | null>(null)
   const [position, setPosition] = useState<Position | null>(null)
   const [locating, setLocating] = useState(false)
-  const [locationError, setLocationError] = useState<string | null>(null)
 
   // Start from the member's saved area. The device location is only used when they ask for it.
   // An area typed by hand may have no map position yet; then there is no home point to start from.
@@ -52,12 +50,12 @@ export function NearbyPage() {
   // and the map pins built from it, only change when the helpers or filters really change.
   const helpersData = fetched.status === 'success' ? fetched.data : null
   const list = useMemo(() => {
-    const base = helpersData ? helpersData.filter((h) => matchesFilters(h, text, chip, availableNow)) : []
+    const base = helpersData ? helpersData.filter((h) => matchesFilters(h, text, chip)) : []
     return sort === 'rated' ? [...base].sort((a, b) => (b.user.rating_avg ?? 0) - (a.user.rating_avg ?? 0)) : base
-  }, [helpersData, text, chip, availableNow, sort])
+  }, [helpersData, text, chip, sort])
 
   const chosen = list.find((h) => h.user.id === selected) ?? null
-  const filtersOn = Boolean(text || chip || availableNow)
+  const filtersOn = Boolean(text || chip)
 
   useEffect(() => {
     if (selected !== null && !chosen) setSelected(null)
@@ -75,26 +73,16 @@ export function NearbyPage() {
   }, [selected])
 
   function useMyLocation() {
-    if (!('geolocation' in navigator)) {
-      setLocationError('Your browser cannot share your location. We are using your saved area instead.')
-      return
-    }
+    // If the device cannot give a location, the page keeps using the saved area.
+    if (!('geolocation' in navigator)) return
     setLocating(true)
-    setLocationError(null)
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setPosition({ lat: pos.coords.latitude, lng: pos.coords.longitude, source: 'device' })
         setSelected(null)
         setLocating(false)
       },
-      (err) => {
-        setLocating(false)
-        setLocationError(
-          err.code === err.PERMISSION_DENIED
-            ? 'Location is switched off for this site. We are using your saved area instead.'
-            : 'We could not find your location. We are using your saved area instead.',
-        )
-      },
+      () => setLocating(false),
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
     )
   }
@@ -102,7 +90,6 @@ export function NearbyPage() {
   function clearFilters() {
     setText('')
     setChip(null)
-    setAvailableNow(false)
   }
 
   const where = me.area?.name ?? 'your area'
@@ -119,8 +106,6 @@ export function NearbyPage() {
       }}
       chip={chip}
       onChip={setChip}
-      availableNow={availableNow}
-      onAvailableNow={setAvailableNow}
     />
   )
 
@@ -142,15 +127,6 @@ export function NearbyPage() {
             <span className={cn('size-2 rounded-full', here ? 'bg-status-completed' : 'bg-stone-300')} aria-hidden="true" />
             {here ? status : 'Location needed'}
           </span>
-          <button
-            type="button"
-            onClick={useMyLocation}
-            disabled={locating}
-            className="press flex h-10 items-center gap-2 rounded-full border bg-card px-4 text-[13px] font-bold shadow-card hover:bg-secondary disabled:opacity-60"
-          >
-            {locating ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Crosshair className="size-4" aria-hidden="true" />}
-            Find near me
-          </button>
           {here?.source === 'device' ? (
             <p className="w-full text-xs font-semibold text-muted-foreground">
               Your location is used only for this search. It is not saved.
@@ -182,11 +158,6 @@ export function NearbyPage() {
         </div>
       </header>
 
-      {locationError ? (
-        <p role="status" className="mt-4 rounded-2xl bg-status-pending-bg px-4 py-3 text-sm font-semibold text-status-pending">
-          {locationError}
-        </p>
-      ) : null}
 
       {!here ? (
         <div className="mt-7 rounded-[28px] border bg-card p-10 text-center shadow-card sm:p-16">
@@ -382,8 +353,6 @@ export function NearbyPage() {
               }}
               chip={chip}
               onChip={setChip}
-              availableNow={availableNow}
-              onAvailableNow={setAvailableNow}
             />
           </div>
 
