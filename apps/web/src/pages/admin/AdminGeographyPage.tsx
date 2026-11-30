@@ -1,6 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Check, Eye, EyeOff, Globe2, Loader2, MapPin, Pencil, Search, Trash2, X } from 'lucide-react'
 import { toast } from 'sonner'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { AdminHeader } from '@/features/admin/AdminShell'
 import { api, ApiError } from '@/lib/api'
 import { staggerDelay, useAsync, useDebouncedValue } from '@/lib/hooks'
@@ -122,6 +123,8 @@ function AreaRow({
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState(area.name)
   const [saving, setSaving] = useState(false)
+  const [askDelete, setAskDelete] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const occupied = area.members_count > 0
 
   async function save() {
@@ -139,13 +142,16 @@ function AreaRow({
   }
 
   async function remove() {
-    if (!window.confirm(`Delete “${area.name}”? This cannot be undone.`)) return
+    setDeleting(true)
     try {
       await api.deleteArea(area.id)
       onDeleted(area.id)
       toast.success('Area deleted')
     } catch (err) {
       toast.error(errorText(err))
+    } finally {
+      setDeleting(false)
+      setAskDelete(false)
     }
   }
 
@@ -195,7 +201,7 @@ function AreaRow({
           </button>
           <button
             type="button"
-            onClick={remove}
+            onClick={() => setAskDelete(true)}
             disabled={occupied}
             title={occupied ? 'Members live here, so rename it instead.' : 'Delete this area'}
             className="press inline-flex h-10 items-center gap-2 rounded-xl px-3 text-[13px] font-bold text-negative hover:bg-status-declined-bg disabled:cursor-not-allowed disabled:opacity-40"
@@ -205,6 +211,16 @@ function AreaRow({
           </button>
         </div>
       )}
+      <ConfirmDialog
+        open={askDelete}
+        onOpenChange={(open) => !deleting && setAskDelete(open)}
+        title="Delete this area?"
+        description={`“${area.name}” will be removed. This cannot be undone.`}
+        confirmLabel="Delete area"
+        danger
+        busy={deleting}
+        onConfirm={remove}
+      />
     </li>
   )
 }
