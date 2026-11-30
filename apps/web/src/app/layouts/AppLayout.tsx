@@ -127,7 +127,8 @@ export function AppLayout() {
 
       <nav
         aria-label="Main"
-        className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center gap-1 rounded-full bg-wine-800 p-1.5 shadow-[0_16px_36px_-10px_rgb(42_10_20/0.55)] lg:hidden"
+        // A tab bar docked to the bottom edge, so page content never shows around or under it.
+        className="fixed inset-x-0 bottom-0 z-40 flex justify-center border-t bg-card px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-10px_28px_-18px_rgb(42_10_20/0.45)] lg:hidden"
       >
         {phoneLinks.map(({ to, label, icon: Icon, end }) => (
           <NavLink
@@ -136,15 +137,15 @@ export function AppLayout() {
             end={end}
             className={({ isActive }) =>
               cn(
-                'flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[10.5px] font-bold transition-colors duration-200 min-[360px]:text-[11px]',
-                isActive ? 'bg-stone-50 text-wine-700' : 'text-wine-on-muted',
+                'group flex min-h-13 max-w-24 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-bold transition-colors duration-200',
+                isActive ? 'text-wine-700' : 'text-muted-foreground',
               )
             }
           >
-            <span className="relative">
+            <span className="relative grid h-8 w-14 place-items-center rounded-full transition-colors duration-200 group-aria-[current=page]:bg-wine-800 group-aria-[current=page]:text-wine-on">
               <Icon className="size-5" aria-hidden="true" />
               {to === '/requests' && newRequests > 0 ? (
-                <span className="absolute -top-0.5 -right-1 size-2.5 rounded-full border-2 border-wine-800 bg-emerald-500" />
+                <span className="absolute top-0.5 right-3 size-2.5 rounded-full border-2 border-card bg-emerald-500" />
               ) : null}
             </span>
             {label}
