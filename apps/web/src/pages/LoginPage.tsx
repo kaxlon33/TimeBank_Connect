@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowRight, Eye, EyeOff, Loader2, Mail, ShieldCheck } from 'lucide-react'
+import { ArrowRight, Eye, EyeOff, Loader2, ShieldCheck } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { AuthScene } from '@/features/auth/AuthScene'
 import { api, ApiError } from '@/lib/api'
@@ -36,17 +36,6 @@ export function LoginPage() {
     } finally {
       setBusy(false)
     }
-  }
-
-  const sendLink = () => {
-    if (!/^\S+@\S+\.\S+$/.test(email)) {
-      setErrs({ email: 'Enter your email first and we will send a sign-in link.' })
-      document.getElementById('login-email')?.focus()
-      return
-    }
-    setErrs({})
-    setError(null)
-    setNotice(`Demo only: a sign-in link would be sent to ${email}.`)
   }
 
   return (
@@ -144,17 +133,6 @@ export function LoginPage() {
           {!busy ? <ArrowRight className="nudge ml-2 size-4" aria-hidden="true" /> : null}
         </button>
       </form>
-
-      <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground" aria-hidden="true">
-        <span className="h-px flex-1 bg-stone-200" /> or <span className="h-px flex-1 bg-stone-200" />
-      </div>
-      <button
-        type="button"
-        onClick={sendLink}
-        className="press flex h-12 w-full items-center justify-center gap-2 rounded-[14px] border border-input text-sm font-bold transition-colors hover:bg-card"
-      >
-        <Mail className="size-4" aria-hidden="true" /> Email me a sign-in link
-      </button>
 
       <p className="mt-5 flex items-center gap-2 text-xs text-muted-foreground">
         <ShieldCheck className="size-4 shrink-0" aria-hidden="true" />
