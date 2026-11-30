@@ -39,6 +39,11 @@ function BalanceChip({ balance }: { balance: number }) {
   )
 }
 
+/** Green dot on the Requests link while there is a request nobody has looked at yet. */
+function NewRequestDot() {
+  return <span aria-label="New request" className="ml-1.5 inline-block size-2 rounded-full bg-emerald-500 align-middle" />
+}
+
 function BellButton({ unread }: { unread: number }) {
   return (
     <Link
@@ -55,7 +60,7 @@ function BellButton({ unread }: { unread: number }) {
 }
 
 export function AppLayout() {
-  const { me, unread } = useSyncExternalStore(sessionStore.subscribe, sessionStore.getSnapshot)
+  const { me, unread, newRequests } = useSyncExternalStore(sessionStore.subscribe, sessionStore.getSnapshot)
   const online = useOnline()
 
   return (
@@ -93,6 +98,7 @@ export function AppLayout() {
                 }
               >
                 {l.label}
+                {l.to === '/requests' && newRequests > 0 ? <NewRequestDot /> : null}
               </NavLink>
             ))}
           </nav>
@@ -135,7 +141,12 @@ export function AppLayout() {
               )
             }
           >
-            <Icon className="size-5" aria-hidden="true" />
+            <span className="relative">
+              <Icon className="size-5" aria-hidden="true" />
+              {to === '/requests' && newRequests > 0 ? (
+                <span className="absolute -top-0.5 -right-1 size-2.5 rounded-full border-2 border-wine-800 bg-emerald-500" />
+              ) : null}
+            </span>
             {label}
           </NavLink>
         ))}

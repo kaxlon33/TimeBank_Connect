@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useId, useMemo, useState, type FormEvent } from 'react'
 import { usePersistentState } from '@/lib/storage'
 import { useMemberKey } from '@/lib/memberStorage'
 import { Link } from 'react-router-dom'
@@ -55,6 +55,7 @@ export function RequestPanel({ skill, slots, balance }: Props) {
   // The unsent message is kept on this device, so a page refresh does not lose it.
   const [message, setMessage] = usePersistentState<string>(useMemberKey(`draft.request.${skill.id}`), '')
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle')
+  const [sentId, setSentId] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const times = useMemo(() => upcomingTimes(slots), [slots])
@@ -62,19 +63,42 @@ export function RequestPanel({ skill, slots, balance }: Props) {
   const enough = balance >= hours
   const sending = status === 'sending'
 
+  // If this member already has an open request for this skill, do not offer the form again.
+  const [openId, setOpenId] = useState<number | null>(null)
+  // Until this check finishes, show a placeholder instead of the form, so the form never flashes first.
+  const [checked, setChecked] = useState(false)
+  useEffect(() => {
+    let alive = true
+    api
+      .getRequests('sent')
+      .then((list) => {
+        if (!alive) return
+        const open = list.find((r) => r.skill.id === skill.id && ['pending', 'accepted', 'awaiting_confirmation'].includes(r.status))
+        setOpenId(open?.id ?? null)
+        setChecked(true)
+      })
+      .catch(() => {
+        if (alive) setChecked(true)
+      })
+    return () => {
+      alive = false
+    }
+  }, [skill.id])
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
     if (!enough || sending) return
     setStatus('sending')
     setError(null)
     try {
-      await api.createRequest(skill.id, hours, message.trim(), when || null)
+      const created = await api.createRequest(skill.id, hours, message.trim(), when || null)
+      setSentId(created.id)
       setStatus('sent')
       setMessage('')
       toast.success(`Request sent to ${firstName}`)
     } catch (err) {
       setStatus('idle')
-      setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.')
+      setError(err instanceof ApiError ? (err.errors.skill_id ?? err.message) : 'Something went wrong. Please try again.')
     }
   }
 
@@ -90,7 +114,7 @@ export function RequestPanel({ skill, slots, balance }: Props) {
         </p>
         <div className="mt-6 flex flex-col gap-2.5">
           <Link
-            to="/requests"
+            to={sentId ? `/requests?box=sent&request=${sentId}` : '/requests?box=sent'}
             className="press flex h-12 items-center justify-center gap-2 rounded-2xl bg-wine-700 text-sm font-bold text-wine-on hover:bg-wine-600"
           >
             View my requests
@@ -108,6 +132,28 @@ export function RequestPanel({ skill, slots, balance }: Props) {
     ...times,
     { value: FLEXIBLE, day: 'I’m flexible', range: `Agree a time with ${firstName}` },
   ]
+
+  if (!checked) {
+    return <div className="skeleton-shimmer h-[420px] rounded-[28px]" aria-busy="true" aria-label="Checking your requests" />
+  }
+
+  if (openId) {
+    return (
+      <section className="rounded-[28px] border bg-card p-7 text-center shadow-card">
+        <h2 className="font-heading text-2xl font-bold tracking-[-0.03em]">You already asked for this</h2>
+        <p className="mx-auto mt-2 max-w-xs text-sm text-muted-foreground">
+          Your request is still open. You can send another one once it is finished.
+        </p>
+        <Link
+          to={`/requests?box=sent&request=${openId}`}
+          className="press mt-6 flex h-12 items-center justify-center gap-2 rounded-2xl bg-wine-700 text-sm font-bold text-wine-on hover:bg-wine-600"
+        >
+          View my request
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
+      </section>
+    )
+  }
 
   return (
     <form onSubmit={onSubmit} noValidate className="rounded-[28px] border bg-card p-6 shadow-card sm:p-7">

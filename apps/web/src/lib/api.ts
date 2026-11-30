@@ -44,6 +44,8 @@ type Wrapped<T> = { data: T }
 export interface SessionSnapshot {
   me: User
   unread: number
+  /** Unread "new request" notifications, shown as a dot on the Requests link. */
+  newRequests: number
   /** True while a member is logged in. It is remembered in the browser so a refresh keeps them logged in. */
   signedIn: boolean
   /** Reports waiting for an admin decision (shown on the admin sidebar). */
@@ -77,8 +79,9 @@ const storedSession = readStored<{ email: string; user?: User } | null>('session
 let realMe: User | null = storedSession?.user ?? null
 let signedIn = storedSession !== null
 let unreadCount = 0
+let newRequestIds: string[] = []
 let openReportsCount = 0
-let snapshot: SessionSnapshot = { me: realMe ?? GUEST, unread: unreadCount, signedIn, openReports: openReportsCount }
+let snapshot: SessionSnapshot = { me: realMe ?? GUEST, unread: unreadCount, newRequests: 0, signedIn, openReports: openReportsCount }
 
 function setSignedIn(value: boolean, user?: User) {
   signedIn = value
@@ -88,18 +91,29 @@ function setSignedIn(value: boolean, user?: User) {
   } else if (!value) {
     realMe = null
     unreadCount = 0
+    newRequestIds = []
     openReportsCount = 0
     removeStored('session')
   }
 }
 
 function emit() {
-  snapshot = { me: { ...(realMe ?? GUEST) }, unread: unreadCount, signedIn, openReports: openReportsCount }
+  snapshot = {
+    me: { ...(realMe ?? GUEST) },
+    unread: unreadCount,
+    newRequests: newRequestIds.length,
+    signedIn,
+    openReports: openReportsCount,
+  }
   listeners.forEach((l) => l())
 }
 
 function setUnread(list: AppNotification[]) {
   unreadCount = list.filter((n) => !n.read_at).length
+  // New requests, and sessions the helper marked done that now need the requester's confirmation and payment.
+  newRequestIds = list
+    .filter((n) => !n.read_at && (n.type === 'request_received' || n.type === 'request_marked_done'))
+    .map((n) => n.id)
   emit()
 }
 
@@ -350,6 +364,13 @@ export const api = {
 
   async markNotificationRead(id: string): Promise<void> {
     await post(`/notifications/${id}/read`)
+    void api.getNotifications().catch(() => undefined)
+  },
+
+  /** Called when the Requests page opens: the "new request" dot clears once the member has seen the list. */
+  async markNewRequestsRead(): Promise<void> {
+    const ids = [...newRequestIds]
+    await Promise.all(ids.map((id) => post(`/notifications/${id}/read`)))
     void api.getNotifications().catch(() => undefined)
   },
 

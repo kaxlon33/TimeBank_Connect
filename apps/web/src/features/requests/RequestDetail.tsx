@@ -184,19 +184,20 @@ export function RequestDetail({ request: r, box, balance, busy, error, onAction,
   }
 
   return (
+    <>
+    <button
+      type="button"
+      onClick={onBack}
+      className="press mb-3 flex h-10 items-center gap-1.5 rounded-full border bg-card pr-4 pl-3 text-sm font-bold shadow-card lg:hidden"
+    >
+      <ArrowLeft className="size-4" aria-hidden="true" />
+      All requests
+    </button>
     <article aria-label={`Request for ${r.skill.title}`} className="tile-in overflow-hidden rounded-[28px] border bg-card shadow-card">
       <div className="relative isolate flex h-48 flex-col justify-end overflow-hidden bg-wine-800 text-white sm:h-56">
         <img src={skillImage(r.skill)} alt="" width={960} height={720} className="absolute inset-0 -z-20 size-full object-cover" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-wine-900/92 via-wine-900/40 to-transparent" />
-        <div className="absolute top-4 right-4 left-4 flex items-center justify-between gap-3 sm:top-5 sm:right-6 sm:left-6">
-          <button
-            type="button"
-            onClick={onBack}
-            className="press flex h-10 items-center gap-1.5 rounded-full border border-white/25 bg-wine-900/45 pr-4 pl-3 text-sm font-bold backdrop-blur-md lg:hidden"
-          >
-            <ArrowLeft className="size-4" aria-hidden="true" />
-            All requests
-          </button>
+        <div className="absolute top-4 right-4 left-4 flex items-center justify-end gap-3 sm:top-5 sm:right-6 sm:left-6">
           <span className="ml-auto flex items-center gap-1.5 rounded-full border border-white/25 bg-wine-900/45 px-3.5 py-2 text-xs font-bold backdrop-blur-md">
             <Clock className="size-3.5" aria-hidden="true" />
             Sent {relativeTime(r.created_at)}
@@ -302,5 +303,6 @@ export function RequestDetail({ request: r, box, balance, busy, error, onAction,
         </div>
       ) : null}
     </article>
+    </>
   )
 }

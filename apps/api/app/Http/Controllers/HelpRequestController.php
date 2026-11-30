@@ -28,6 +28,10 @@ class HelpRequestController extends Controller
         $requests = HelpRequest::query()
             ->where($column, $request->user()->id)
             ->whereNull($hiddenColumn)
+            // When the requester cancels, the helper's list drops it. A helper's own cancellation stays visible.
+            ->when($column === 'provider_id', fn ($q) => $q->whereNot(fn ($w) => $w
+                ->where('status', \App\Enums\RequestStatus::Cancelled->value)
+                ->whereColumn('cancelled_by', 'requester_id')))
             ->latest('created_at')->latest('id')
             ->limit(100)
             ->get();
@@ -107,7 +111,7 @@ class HelpRequestController extends Controller
     private function one(int $id, int $status = 200): JsonResponse
     {
         $request = HelpRequest::query()->findOrFail($id);
-        $request->load(['skill:id,title', 'requester.area.country', 'provider.area.country', 'reviews']);
+        $request->load(['skill:id,title,image_path,category_id', 'skill.category:id,slug', 'requester.area.country', 'provider.area.country', 'reviews']);
         $this->stats->attach([$request->requester, $request->provider]);
 
         return (new HelpRequestResource($request))->response()->setStatusCode($status);
@@ -116,7 +120,7 @@ class HelpRequestController extends Controller
     /** Load what the resource needs in a few queries and hand back resources. */
     private function present($requests)
     {
-        $requests->load(['skill:id,title', 'requester.area.country', 'provider.area.country', 'reviews']);
+        $requests->load(['skill:id,title,image_path,category_id', 'skill.category:id,slug', 'requester.area.country', 'provider.area.country', 'reviews']);
         $this->stats->attach($requests->flatMap(fn ($r) => [$r->requester, $r->provider]));
 
         return HelpRequestResource::collection($requests);

@@ -39,7 +39,7 @@ export function RequestRow({ request, box, selected, index, onSelect }: Props) {
       />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="flex items-center gap-2">
-          <Avatar name={other.name} size={22} />
+          <Avatar name={other.name} src={other.avatar_url} size={22} />
           <span className="truncate text-sm font-bold">{other.name}</span>
         </span>
         <span className="truncate text-[13px] text-muted-foreground">{request.skill.title}</span>
