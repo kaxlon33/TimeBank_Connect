@@ -89,7 +89,7 @@ export function AuthScene({ verbs, headlineLabel, secondLine, intro, headerLink,
           wideCard ? 'lg:grid-cols-[minmax(0,1fr)_520px]' : 'lg:grid-cols-[minmax(0,1fr)_420px]',
         )}
       >
-        <section className="pt-10 pb-8 lg:py-8" aria-label="About TimeBank Connect">
+        <section className="pt-5 pb-6 sm:pt-10 sm:pb-8 lg:py-8" aria-label="About TimeBank Connect">
           <div className="flex items-center gap-3">
             <div className="flex -space-x-2" aria-hidden="true">
               {neighbours.map((n) => (
@@ -107,7 +107,7 @@ export function AuthScene({ verbs, headlineLabel, secondLine, intro, headerLink,
             role="heading"
             aria-level={1}
             aria-label={headlineLabel}
-            className="mt-6 font-heading text-[3.1rem] leading-[0.92] font-bold tracking-[-0.035em] sm:text-[5rem] xl:text-[6rem]"
+            className="mt-4 font-heading text-[2.45rem] leading-[0.96] sm:mt-6 sm:leading-[0.92] font-bold tracking-[-0.035em] sm:text-[5rem] xl:text-[6rem]"
           >
             <span aria-hidden="true" className="block whitespace-nowrap">
               <span className="inline-flex overflow-hidden pb-[0.08em] align-bottom">
@@ -122,9 +122,10 @@ export function AuthScene({ verbs, headlineLabel, secondLine, intro, headerLink,
             </span>
           </p>
 
-          <p className="mt-5 max-w-lg text-base text-wine-on-muted sm:text-lg">{intro}</p>
+          <p className="mt-3 max-w-lg text-[15px] text-wine-on-muted sm:mt-5 sm:text-lg">{intro}</p>
 
-          <div className="mt-6 flex flex-wrap gap-2">
+          {/* The extra chips and ticker are left off phones, so the form is in view sooner. */}
+          <div className="mt-6 hidden flex-wrap gap-2 sm:flex">
             {[
               { k: '1h', v: '= 1 credit' },
               { k: '3', v: 'starter credits' },
@@ -148,7 +149,7 @@ export function AuthScene({ verbs, headlineLabel, secondLine, intro, headerLink,
             </span>
           </div>
 
-          <div className="mt-4 max-w-lg">
+          <div className="mt-4 hidden max-w-lg sm:block">
             <p className="sr-only">Recent exchanges: {ticker.map((t) => t.text).join('; ')}.</p>
             <div aria-hidden="true" className="glass flex h-14 items-center gap-3 overflow-hidden rounded-[16px] px-3">
               <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-wine-on text-xs font-bold text-wine-800">{item.who}</span>

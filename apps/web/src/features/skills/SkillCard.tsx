@@ -74,7 +74,7 @@ export function SkillCard({ skill, index, saved, onToggleSave, featured = false,
     return (
       <article
         style={style}
-        className="tile-in group relative isolate flex min-h-[380px] flex-col justify-end overflow-hidden rounded-[28px] bg-wine-800 text-white shadow-raised transition-transform duration-300 ease-out hover:-translate-y-1 sm:col-span-2 sm:min-h-[460px] lg:min-h-0"
+        className="tile-in group relative isolate col-span-2 flex min-h-[300px] flex-col justify-end overflow-hidden rounded-[24px] bg-wine-800 text-white shadow-raised transition-transform duration-300 ease-out hover:-translate-y-1 sm:rounded-[28px] sm:min-h-[460px] lg:min-h-0"
       >
         <img
           src={image}
@@ -97,8 +97,8 @@ export function SkillCard({ skill, index, saved, onToggleSave, featured = false,
           {mine ? null : <SaveButton skill={skill} saved={saved} onToggleSave={onToggleSave} />}
         </div>
 
-        <div className="flex flex-col gap-6 p-6 sm:p-8">
-          <h3 className="font-heading max-w-xl text-[clamp(2rem,4.2vw,3rem)] leading-[0.98] font-bold tracking-[-0.04em] text-balance">
+        <div className="flex flex-col gap-4 p-5 sm:gap-6 sm:p-8">
+          <h3 className="font-heading max-w-xl text-[clamp(1.6rem,4.2vw,3rem)] leading-[1.02] font-bold tracking-[-0.04em] text-balance">
             <Link to={`/skills/${skill.id}`} className="outline-none after:absolute after:inset-0 after:content-['']">
               {skill.title}
             </Link>
@@ -115,11 +115,11 @@ export function SkillCard({ skill, index, saved, onToggleSave, featured = false,
               </div>
             </div>
             <div className="flex items-center gap-5">
-              <div className="text-right">
+              <div className="text-right max-sm:hidden">
                 <p className="numeral text-[44px] text-white">{Math.round(skill.user.trust_score)}</p>
                 <p className="mt-1 text-[11px] font-semibold text-wine-on-muted">trust score</p>
               </div>
-              <span className="flex h-12 items-center gap-2 rounded-2xl bg-stone-50 px-5 text-sm font-bold text-wine-700">
+              <span className="flex h-10 items-center gap-2 rounded-2xl bg-stone-50 px-4 text-sm font-bold text-wine-700 sm:h-12 sm:px-5">
                 {mine ? 'View your skill' : 'Request help'}
                 <ArrowUpRight className="nudge size-4" aria-hidden="true" />
               </span>
@@ -133,7 +133,7 @@ export function SkillCard({ skill, index, saved, onToggleSave, featured = false,
   return (
     <article
       style={style}
-      className="tile-in group relative flex flex-col overflow-hidden rounded-[28px] border bg-card shadow-card transition duration-300 ease-out hover:-translate-y-1 hover:shadow-raised"
+      className="tile-in group relative flex flex-col overflow-hidden rounded-[20px] border bg-card sm:rounded-[28px] shadow-card transition duration-300 ease-out hover:-translate-y-1 hover:shadow-raised"
     >
       <div className="relative aspect-[4/3] shrink-0 overflow-hidden bg-wine-800">
         <img
@@ -144,30 +144,38 @@ export function SkillCard({ skill, index, saved, onToggleSave, featured = false,
           loading="lazy"
           className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
         />
-        <div className="absolute top-3.5 right-3.5 left-3.5 flex items-start justify-between gap-2">
+        <div className="absolute top-2 right-2 left-2 flex items-start justify-between gap-2 sm:top-3.5 sm:right-3.5 sm:left-3.5">
           <div className="flex flex-wrap items-center gap-2">
-            <CategoryChip>{skill.category.name}</CategoryChip>
+            <span className="max-sm:hidden">
+              <CategoryChip>{skill.category.name}</CategoryChip>
+            </span>
             {mine ? <YoursChip /> : null}
           </div>
-          {mine ? null : <SaveButton skill={skill} saved={saved} onToggleSave={onToggleSave} />}
+          {mine ? null : (
+            <span className="ml-auto">
+              <SaveButton skill={skill} saved={saved} onToggleSave={onToggleSave} />
+            </span>
+          )}
         </div>
-        <span className="absolute right-3.5 bottom-3.5 flex items-center gap-1.5 rounded-full bg-brass px-3 py-1.5 text-xs font-bold text-wine-900 shadow-card">
+        <span className="absolute right-2 bottom-2 flex items-center gap-1.5 rounded-full bg-brass px-2.5 py-1 sm:right-3.5 sm:bottom-3.5 sm:px-3 sm:py-1.5 text-xs font-bold text-wine-900 shadow-card">
           <Clock className="size-3.5" aria-hidden="true" />1 h
         </span>
       </div>
 
-      <div className="flex flex-1 flex-col justify-between gap-5 p-5">
-        <h3 className="font-heading text-[22px] leading-[1.08] font-bold tracking-[-0.03em] text-balance">
+      <div className="flex flex-1 flex-col justify-between gap-2.5 p-3 sm:gap-5 sm:p-5">
+        <h3 className="font-heading line-clamp-2 text-[15px] leading-[1.18] font-bold tracking-[-0.02em] text-balance sm:text-[22px] sm:leading-[1.08] sm:tracking-[-0.03em]">
           <Link to={`/skills/${skill.id}`} className="outline-none after:absolute after:inset-0 after:content-['']">
             {skill.title}
           </Link>
         </h3>
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <Avatar name={skill.user.name} src={skill.user.avatar_url} size={38} />
+        <div className="flex items-center justify-between gap-3 max-sm:flex-col max-sm:items-start max-sm:gap-1.5">
+          <div className="flex max-w-full min-w-0 items-center gap-2 sm:gap-2.5">
+            <span className="shrink-0 max-sm:[zoom:0.72]">
+              <Avatar name={skill.user.name} src={skill.user.avatar_url} size={38} />
+            </span>
             <div className="min-w-0">
-              <p className="truncate text-[13px] font-bold">{skill.user.name}</p>
-              <p className="truncate text-xs text-muted-foreground">{where}</p>
+              <p className="truncate text-xs font-bold sm:text-[13px]">{skill.user.name}</p>
+              <p className="truncate text-[11px] text-muted-foreground sm:text-xs">{where}</p>
             </div>
           </div>
           <Rating skill={skill} className="shrink-0" />
@@ -182,11 +190,11 @@ export function SkillCardSkeleton({ featured = false }: { featured?: boolean }) 
     <div
       aria-hidden="true"
       className={cn(
-        'overflow-hidden rounded-[28px] border bg-card',
-        featured ? 'min-h-[380px] sm:col-span-2 sm:min-h-[460px] lg:min-h-0' : 'min-h-[360px]',
+        'overflow-hidden rounded-[20px] border bg-card sm:rounded-[28px]',
+        featured ? 'col-span-2 min-h-[300px] sm:min-h-[460px] lg:min-h-0' : 'min-h-[220px] sm:min-h-[360px]',
       )}
     >
-      <div className={cn('skeleton-shimmer', featured ? 'h-full min-h-[380px]' : 'aspect-[4/3]')} />
+      <div className={cn('skeleton-shimmer', featured ? 'h-full min-h-[300px]' : 'aspect-[4/3]')} />
       {featured ? null : (
         <div className="space-y-4 p-5">
           <div className="skeleton-shimmer h-6 w-4/5 rounded-lg" />

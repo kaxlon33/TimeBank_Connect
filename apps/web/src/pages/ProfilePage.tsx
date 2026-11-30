@@ -64,24 +64,26 @@ export function ProfilePage() {
           Your hours
         </Link>
 
-        <div className="flex flex-col gap-8 px-5 pt-20 pb-7 sm:px-10 sm:pt-32 sm:pb-9 lg:flex-row lg:items-end lg:justify-between">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:gap-7">
-            <div className="relative shrink-0 self-start">
+        <div className="flex flex-col gap-4 px-4 pt-[4.5rem] pb-4 sm:gap-8 sm:px-10 sm:pt-32 sm:pb-9 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex items-center gap-4 sm:items-end sm:gap-7">
+            <div className="relative shrink-0 sm:self-start">
               <span className="block rounded-full bg-stone-100 p-1.5 shadow-raised">
-                <Avatar name={me.name} src={me.avatar_url} size={132} className="max-sm:size-[104px]" />
+                <span className="block max-sm:[zoom:0.64]">
+                  <Avatar name={me.name} src={me.avatar_url} size={132} />
+                </span>
               </span>
               <a
                 href="#avatar-picker"
                 aria-label="Change your avatar"
-                className="press absolute right-0 bottom-1 grid size-12 place-items-center rounded-full bg-brass text-wine-900 shadow-raised ring-4 ring-wine-800"
+                className="press absolute -right-1 bottom-0 grid size-9 place-items-center sm:right-0 sm:bottom-1 sm:size-12 rounded-full bg-brass text-wine-900 shadow-raised ring-4 ring-wine-800"
               >
                 <Camera className="size-5" aria-hidden="true" />
               </a>
             </div>
 
-            <div>
-              <p className="text-sm font-semibold text-wine-on-muted">Member since {formatDate(me.created_at)}</p>
-              <h1 className="font-heading mt-1 text-[clamp(2.4rem,6vw,4.25rem)] leading-[0.98] font-bold tracking-[-0.045em] text-balance">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-wine-on-muted sm:text-sm">Member since {formatDate(me.created_at)}</p>
+              <h1 className="font-heading mt-1 text-[clamp(1.6rem,6vw,4.25rem)] leading-[1.02] font-bold tracking-[-0.045em] text-balance">
                 {me.name}
               </h1>
               {me.area ? (
@@ -91,7 +93,7 @@ export function ProfilePage() {
                 </p>
               ) : null}
               {earnedBadges.length ? (
-                <ul className="mt-4 flex flex-wrap gap-2" aria-label="Badges you have earned">
+                <ul className="mt-4 flex flex-wrap gap-2 max-sm:hidden" aria-label="Badges you have earned">
                   {earnedBadges.map((b) => {
                     const Icon = badgeIcons[b.code]
                     return (
@@ -106,9 +108,9 @@ export function ProfilePage() {
             </div>
           </div>
 
-          <div className="lg:text-right">
-            <p className="numeral text-[clamp(4.5rem,9vw,7.5rem)] text-white">{Math.round(me.trust_score)}</p>
-            <p className="mt-2 text-sm font-semibold text-wine-on-muted">trust score</p>
+          <div className="max-lg:flex max-lg:items-baseline max-lg:gap-2.5 lg:text-right">
+            <p className="numeral text-[clamp(2.75rem,9vw,7.5rem)] text-white">{Math.round(me.trust_score)}</p>
+            <p className="text-sm font-semibold text-wine-on-muted lg:mt-2">trust score</p>
           </div>
         </div>
 

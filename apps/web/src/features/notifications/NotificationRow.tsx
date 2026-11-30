@@ -48,16 +48,21 @@ export function NotificationRow({ notification: n, index, onOpen, onToggleRead }
         <button
           type="button"
           onClick={onOpen}
-          className="press flex min-w-0 flex-1 items-center gap-4 rounded-2xl px-3.5 py-4 text-left sm:px-5"
+          className="press flex min-w-0 flex-1 items-start gap-3 rounded-2xl py-3.5 pr-1 pl-3 text-left sm:items-center sm:gap-4 sm:px-5 sm:py-4"
         >
-          <span className={cn('grid size-12 shrink-0 place-items-center rounded-2xl', tints[n.type])}>
+          <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl sm:size-12 sm:rounded-2xl', tints[n.type])}>
             <Icon className="size-5" aria-hidden="true" />
           </span>
           <span className="min-w-0 flex-1">
             <span className={cn('block text-[15px] leading-snug', unread ? 'font-bold' : 'font-semibold')}>{n.title}</span>
             <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">{n.body}</span>
+            {/* On phones the time sits under the text, so the words get the full width. */}
+            <span className="mt-1.5 flex items-center gap-2 text-[11px] font-semibold text-muted-foreground sm:hidden">
+              {unread ? <span className="size-2 rounded-full bg-wine-700" role="img" aria-label="Unread" /> : null}
+              {relativeTime(n.created_at)}
+            </span>
           </span>
-          <span className="flex shrink-0 flex-col items-end gap-2">
+          <span className="flex shrink-0 flex-col items-end gap-2 max-sm:hidden">
             <span className="text-xs font-semibold text-muted-foreground">{relativeTime(n.created_at)}</span>
             {unread ? (
               <span className="grid h-5 place-items-center" role="img" aria-label="Unread">
@@ -75,7 +80,7 @@ export function NotificationRow({ notification: n, index, onOpen, onToggleRead }
           onClick={onToggleRead}
           aria-label={unread ? 'Mark as read' : 'Mark as unread'}
           title={unread ? 'Mark as read' : 'Mark as unread'}
-          className="press flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-2.5 text-xs font-bold text-muted-foreground hover:bg-card hover:text-wine-700"
+          className="press flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-2 text-xs sm:px-2.5 font-bold text-muted-foreground hover:bg-card hover:text-wine-700"
         >
           {unread ? <MailOpen className="size-[18px]" aria-hidden="true" /> : <Mail className="size-[18px]" aria-hidden="true" />}
           <span className="max-sm:sr-only">{unread ? 'Mark read' : 'Mark unread'}</span>

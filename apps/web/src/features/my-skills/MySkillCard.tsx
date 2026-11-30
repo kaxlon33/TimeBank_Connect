@@ -44,7 +44,7 @@ export function MySkillCard({ skill, index, busy, onEdit, onToggleVisible, onDel
               {hidden ? 'Hidden' : 'Visible'}
             </span>
           </div>
-          <h3 className="font-heading mt-1.5 truncate text-lg leading-tight font-bold tracking-[-0.02em]">{skill.title}</h3>
+          <h3 className="font-heading mt-1.5 line-clamp-2 text-[17px] leading-tight sm:text-lg font-bold tracking-[-0.02em]">{skill.title}</h3>
           <p className="mt-0.5 line-clamp-1 text-[13px] text-muted-foreground">{skill.description}</p>
         </div>
 

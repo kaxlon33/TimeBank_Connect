@@ -88,7 +88,7 @@ export function SkillDetailPage() {
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
           <section
             aria-label={skill.title}
-            className="tile-in relative isolate flex min-h-[300px] flex-col justify-end overflow-hidden rounded-[32px] bg-wine-800 text-white shadow-raised sm:min-h-[380px] lg:min-h-[440px]"
+            className="tile-in relative isolate flex min-h-[240px] flex-col justify-end overflow-hidden rounded-[24px] sm:rounded-[32px] bg-wine-800 text-white shadow-raised sm:min-h-[380px] lg:min-h-[440px]"
           >
             <img src={skillImage(skill)} alt="" width={960} height={720} className="absolute inset-0 -z-20 size-full object-cover" />
             <div className="absolute inset-0 -z-10 bg-gradient-to-t from-wine-900/92 via-wine-900/35 to-transparent" />
@@ -113,7 +113,7 @@ export function SkillDetailPage() {
               </button>
             </div>
 
-            <h1 className="font-heading max-w-3xl p-6 text-[clamp(2.2rem,5vw,3.75rem)] leading-[0.98] font-bold tracking-[-0.045em] text-balance sm:p-8">
+            <h1 className="font-heading max-w-3xl p-6 text-[clamp(1.75rem,5vw,3.75rem)] leading-[1.02] font-bold tracking-[-0.04em] text-balance sm:p-8">
               {skill.title}
             </h1>
           </section>
