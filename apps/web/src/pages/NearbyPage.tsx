@@ -48,10 +48,13 @@ export function NearbyPage() {
 
   const fetched = useAsync(() => (here ? api.getNearbyHelpers(here, radius) : Promise.resolve([])), `${here?.lat}|${here?.lng}|${radius}`)
 
+  // Depend on the loaded data itself, not the wrapper object (a new one each render), so the list,
+  // and the map pins built from it, only change when the helpers or filters really change.
+  const helpersData = fetched.status === 'success' ? fetched.data : null
   const list = useMemo(() => {
-    const base = fetched.status === 'success' ? fetched.data.filter((h) => matchesFilters(h, text, chip, availableNow)) : []
+    const base = helpersData ? helpersData.filter((h) => matchesFilters(h, text, chip, availableNow)) : []
     return sort === 'rated' ? [...base].sort((a, b) => (b.user.rating_avg ?? 0) - (a.user.rating_avg ?? 0)) : base
-  }, [fetched, text, chip, availableNow, sort])
+  }, [helpersData, text, chip, availableNow, sort])
 
   const chosen = list.find((h) => h.user.id === selected) ?? null
   const filtersOn = Boolean(text || chip || availableNow)

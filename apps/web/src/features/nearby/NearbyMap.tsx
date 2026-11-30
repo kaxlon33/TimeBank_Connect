@@ -91,13 +91,27 @@ export const NearbyMap = forwardRef<NearbyMapHandle, Props>(function NearbyMap(
   const lastView = useRef('')
 
   // Tells the page where the chosen pin is, so its card can sit above it.
+  // Only reports a real change (to the nearest pixel); repeating the same point would
+  // re-render the page for nothing and, on phones, loop forever.
+  const lastPoint = useRef<string>('none')
   const emit = useRef(() => {})
   emit.current = () => {
     const m = map.current
     const h = selectedRef.current
-    if (!m || !h) return onPointRef.current(null)
+    if (!m || !h) {
+      if (lastPoint.current !== 'none') {
+        lastPoint.current = 'none'
+        onPointRef.current(null)
+      }
+      return
+    }
     const p = m.latLngToContainerPoint([h.lat, h.lng])
-    onPointRef.current({ x: p.x, y: p.y })
+    const x = Math.round(p.x)
+    const y = Math.round(p.y)
+    const key = `${x},${y}`
+    if (key === lastPoint.current) return
+    lastPoint.current = key
+    onPointRef.current({ x, y })
   }
 
   useEffect(() => {
