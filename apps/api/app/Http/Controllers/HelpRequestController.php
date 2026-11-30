@@ -23,13 +23,31 @@ class HelpRequestController extends Controller
         $data = $request->validate(['box' => ['nullable', 'in:received,sent']]);
         $column = ($data['box'] ?? 'received') === 'sent' ? 'requester_id' : 'provider_id';
 
+        $hiddenColumn = $column === 'requester_id' ? 'hidden_by_requester_at' : 'hidden_by_provider_at';
+
         $requests = HelpRequest::query()
             ->where($column, $request->user()->id)
+            ->whereNull($hiddenColumn)
             ->latest('created_at')->latest('id')
             ->limit(100)
             ->get();
 
         return $this->present($requests);
+    }
+
+    /**
+     * Removes a cancelled request from the signed-in person's own list only.
+     * The other person keeps it, and no credits are touched.
+     */
+    public function hide(Request $request, int $id): JsonResponse
+    {
+        $help = HelpRequest::query()->involving($request->user()->id)->findOrFail($id);
+        abort_unless($help->status === \App\Enums\RequestStatus::Cancelled, 409, 'Only a cancelled request can be removed from your list.');
+
+        $asRequester = $help->requester_id === $request->user()->id;
+        $help->forceFill([$asRequester ? 'hidden_by_requester_at' : 'hidden_by_provider_at' => now()])->save();
+
+        return response()->json(['message' => 'Removed from your list']);
     }
 
     public function store(StoreHelpRequestRequest $request): JsonResponse

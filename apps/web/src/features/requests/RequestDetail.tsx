@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ArrowLeft, CalendarDays, Check, Clock, Loader2, MapPin, Star, X } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Check, Clock, Loader2, MapPin, Star, Trash2, X } from 'lucide-react'
 import { Avatar } from '@/components/Avatar'
 import { formatCredits, formatDate, relativeTime } from '@/lib/format'
 import { skillImage } from '@/lib/skillImages'
@@ -17,6 +17,8 @@ interface Props {
   onAction: (action: Action) => void
   onReview: () => void
   onBack: () => void
+  /** Removes a cancelled request from this person's own list. */
+  onRemove?: () => void
 }
 
 function Step({
@@ -96,7 +98,7 @@ function ActionButton({
   )
 }
 
-export function RequestDetail({ request: r, box, balance, busy, error, onAction, onReview, onBack }: Props) {
+export function RequestDetail({ request: r, box, balance, busy, error, onAction, onReview, onBack, onRemove }: Props) {
   const other = otherParty(r, box)
   const first = other.name.split(' ')[0]
   const closed = r.status === 'declined' || r.status === 'cancelled'
@@ -158,6 +160,14 @@ export function RequestDetail({ request: r, box, balance, busy, error, onAction,
       balance >= r.credits
         ? `${first} says the session is done.`
         : `You need ${formatCredits(r.credits)} credits to confirm. You have ${formatCredits(balance)}.`
+  }
+  if (r.status === 'cancelled' && onRemove) {
+    actions = (
+      <ActionButton tone="ghost" busy={false} disabled={false} onClick={onRemove} icon={<Trash2 className="size-[18px]" aria-hidden="true" />}>
+        Remove from my list
+      </ActionButton>
+    )
+    note = 'Only removes it from your list. The other person still sees it.'
   }
   if (r.status === 'completed' && !r.reviewed_by_me) {
     actions = (

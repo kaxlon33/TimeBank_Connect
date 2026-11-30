@@ -319,6 +319,11 @@ export const api = {
     return data
   },
 
+  /** Removes a cancelled request from the signed-in person's own list. The other person keeps it. */
+  async hideRequest(id: ID): Promise<void> {
+    await post(`/help-requests/${id}/hide`)
+  },
+
   /** Money-like action: never optimistic, the UI waits for this to resolve. The server moves the credits. */
   async confirmRequest(id: ID): Promise<HelpRequest> {
     const { data } = await post<Wrapped<HelpRequest>>(`/help-requests/${id}/complete`)

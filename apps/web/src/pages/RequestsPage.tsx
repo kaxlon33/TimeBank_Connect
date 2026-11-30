@@ -71,6 +71,20 @@ export function RequestsPage() {
     }
   }
 
+  async function removeFromList(r: HelpRequest) {
+    setError(null)
+    try {
+      await api.hideRequest(r.id)
+      const gone = (list: HelpRequest[]) => list.filter((x) => x.id !== r.id)
+      received.setData(gone)
+      sent.setData(gone)
+      setSelectedId(null)
+      toast.success('Removed from your list')
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'Something went wrong. Please try again.')
+    }
+  }
+
   async function submitReview(rating: number, comment: string) {
     if (!reviewTarget) return
     await api.submitReview(reviewTarget.id, rating, comment)
@@ -217,6 +231,7 @@ export function RequestsPage() {
               busy={busy}
               error={error}
               onAction={(a) => act(selected, a)}
+              onRemove={() => removeFromList(selected)}
               onReview={() => setReviewId(selected.id)}
               onBack={() => setMobileOpen(false)}
             />

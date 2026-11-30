@@ -74,6 +74,7 @@ Route::middleware(['auth:sanctum', 'active', 'track'])->group(function () {
         Route::post('decline', [HelpRequestController::class, 'decline']);
         Route::post('mark-done', [HelpRequestController::class, 'markDone']);
         Route::post('cancel', [HelpRequestController::class, 'cancel']);
+        Route::post('hide', [HelpRequestController::class, 'hide']);
         Route::post('complete', [HelpRequestController::class, 'complete']);
         Route::post('reviews', [ReviewController::class, 'store']);
     });
