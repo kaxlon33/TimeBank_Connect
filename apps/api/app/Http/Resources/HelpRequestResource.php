@@ -18,7 +18,13 @@ class HelpRequestResource extends JsonResource
 
         return [
             'id' => $this->id,
-            'skill' => ['id' => $this->skill->id, 'title' => $this->skill->title],
+            // The skill's own picture and category, so the request shows the photo the member uploaded.
+            'skill' => [
+                'id' => $this->skill->id,
+                'title' => $this->skill->title,
+                'image_url' => $this->skill->image_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($this->skill->image_path) : null,
+                'category' => ['slug' => $this->skill->category?->slug],
+            ],
             'requester' => new UserSummaryResource($this->requester),
             'provider' => new UserSummaryResource($this->provider),
             'hours' => (float) $this->hours,

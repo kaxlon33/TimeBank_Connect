@@ -106,7 +106,9 @@ export function RequestsPage() {
             style={{ '--seg-index': box === 'received' ? 0 : 1 } as CSSProperties}
           />
           {(['received', 'sent'] as const).map((b) => {
-            const count = needsCount(b === 'received' ? received.data : sent.data, b)
+            const source = b === 'received' ? received.data : sent.data
+            const count = needsCount(source, b)
+            const total = source?.length ?? 0
             const on = box === b
             return (
               <button
@@ -120,6 +122,9 @@ export function RequestsPage() {
                 )}
               >
                 {b === 'received' ? 'Received' : 'Sent'}
+                <span className={cn('text-xs font-semibold tabular-nums', on ? 'text-wine-on/80' : 'text-muted-foreground')} aria-label={`${total} requests`}>
+                  {total}
+                </span>
                 {count ? (
                   <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brass px-1.5 text-[11px] font-bold text-wine-900">
                     {count}

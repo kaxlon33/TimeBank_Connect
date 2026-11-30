@@ -139,7 +139,7 @@ export interface SkillInput {
 
 export interface HelpRequest {
   id: ID
-  skill: Pick<Skill, 'id' | 'title'>
+  skill: Pick<Skill, 'id' | 'title'> & { image_url?: string | null; category?: { slug: string } }
   requester: UserSummary
   provider: UserSummary
   hours: number
