@@ -24,6 +24,7 @@ import { api, sessionStore } from '@/lib/api'
 import { distanceKm } from '@/lib/format'
 import { useAsync, useDebouncedValue } from '@/lib/hooks'
 import { usePersistentState } from '@/lib/storage'
+import { useMemberKey } from '@/lib/memberStorage'
 import type { Skill } from '@/types'
 
 const categoryIcons: Record<string, LucideIcon> = {
@@ -104,14 +105,14 @@ export function BrowsePage() {
   const [radius, setRadius] = usePersistentState<Radius>('browse.radius', 'any', (v) => v === 'any' || v === '3' || v === '10')
   const [sort, setSort] = usePersistentState<Sort>('browse.sort', 'match', (v) => v === 'match' || v === 'nearest' || v === 'rated')
   const [savedIds, setSavedIds] = usePersistentState<number[]>(
-    'saved',
+    useMemberKey('saved'),
     [],
     (v) => Array.isArray(v) && v.every((x) => typeof x === 'number'),
   )
   const saved = useMemo(() => new Set(savedIds), [savedIds])
   // The last five searches, so a member can run them again in one tap.
   const [recent, setRecent] = usePersistentState<string[]>(
-    'browse.recent',
+    useMemberKey('recent'),
     [],
     (v) => Array.isArray(v) && v.every((x) => typeof x === 'string'),
   )

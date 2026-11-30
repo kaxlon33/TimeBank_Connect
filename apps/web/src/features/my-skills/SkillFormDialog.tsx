@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from 'react'
 import { removeStored, usePersistentState } from '@/lib/storage'
+import { useMemberKey } from '@/lib/memberStorage'
 import { Check, ImagePlus, Loader2, RotateCcw, X } from 'lucide-react'
 import { Dialog } from 'radix-ui'
 import { checkSkillPicture } from '@/lib/image'
@@ -55,7 +56,7 @@ function SkillForm({
 }) {
   const id = useId()
   // Title and description are kept on this device until the skill is saved, so a refresh does not lose them.
-  const draftKey = skill ? `draft.skill.${skill.id}` : 'draft.skill.new'
+  const draftKey = useMemberKey(skill ? `draft.skill.${skill.id}` : 'draft.skill.new')
   const [title, setTitle] = usePersistentState<string>(`${draftKey}.title`, skill?.title ?? '')
   const [categoryId, setCategoryId] = useState<ID | null>(skill?.category.id ?? null)
   const [description, setDescription] = usePersistentState<string>(`${draftKey}.description`, skill?.description ?? '')

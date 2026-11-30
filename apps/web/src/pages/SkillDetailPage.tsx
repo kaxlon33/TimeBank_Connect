@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ChevronRight, Clock, Heart, SearchX } from 'lucide-react'
 import { AvailabilityStrip } from '@/features/skills/AvailabilityStrip'
@@ -10,6 +10,8 @@ import { SuggestedHelpers } from '@/features/skills/SuggestedHelpers'
 import { api, sessionStore } from '@/lib/api'
 import { distanceKm } from '@/lib/format'
 import { useAsync } from '@/lib/hooks'
+import { useMemberKey } from '@/lib/memberStorage'
+import { usePersistentState } from '@/lib/storage'
 import { skillImage } from '@/lib/skillImages'
 import { cn } from '@/lib/utils'
 
@@ -30,7 +32,13 @@ function DetailSkeleton() {
 export function SkillDetailPage() {
   const { id } = useParams()
   const { me } = useSyncExternalStore(sessionStore.subscribe, sessionStore.getSnapshot)
-  const [saved, setSaved] = useState(false)
+  // The same saved list as Browse, so a heart stays the same on both pages.
+  const [savedIds, setSavedIds] = usePersistentState<number[]>(
+    useMemberKey('saved'),
+    [],
+    (v) => Array.isArray(v) && v.every((x) => typeof x === 'number'),
+  )
+  const saved = savedIds.includes(Number(id))
   const state = useAsync(() => api.getSkill(Number(id)), String(id))
 
   if (state.status === 'error') {
@@ -98,7 +106,7 @@ export function SkillDetailPage() {
                 type="button"
                 aria-pressed={saved}
                 aria-label={saved ? 'Remove from saved' : 'Save this skill'}
-                onClick={() => setSaved((s) => !s)}
+                onClick={() => setSavedIds((prev) => (saved ? prev.filter((x) => x !== Number(id)) : [...prev, Number(id)]))}
                 className="press grid size-11 shrink-0 place-items-center rounded-full bg-white/92 text-wine-700 shadow-card transition-transform duration-200 hover:scale-105"
               >
                 <Heart className={cn('size-[18px]', saved && 'fill-negative text-negative')} aria-hidden="true" />

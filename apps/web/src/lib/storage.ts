@@ -34,15 +34,23 @@ export function removeStored(key: string): void {
  * so a bad saved value can never break the page.
  */
 export function usePersistentState<T>(key: string, initial: T, isValid?: (value: unknown) => boolean) {
-  const [value, setValue] = useState<T>(() => {
-    const stored = readStored<unknown>(key, initial)
+  const load = (from: string): T => {
+    const stored = readStored<unknown>(from, initial)
     return !isValid || isValid(stored) ? (stored as T) : initial
-  })
+  }
+  // The key is kept with the value, so a value is only ever written back under the key it came from.
+  const [state, setState] = useState(() => ({ key, value: load(key) }))
+  const current = state.key === key ? state : { key, value: load(key) }
+  if (current !== state) setState(current)
 
   useEffect(() => {
-    writeStored(key, value)
-  }, [key, value])
+    writeStored(state.key, state.value)
+  }, [state])
 
-  const set = useCallback((next: T | ((prev: T) => T)) => setValue(next), [])
-  return [value, set] as const
+  const set = useCallback(
+    (next: T | ((prev: T) => T)) =>
+      setState((s) => ({ key: s.key, value: typeof next === 'function' ? (next as (prev: T) => T)(s.value) : next })),
+    [],
+  )
+  return [current.value, set] as const
 }
