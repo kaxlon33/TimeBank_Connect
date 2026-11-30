@@ -4,13 +4,11 @@ import { ArrowUpRight, Clock, Heart, MapPin, Star } from 'lucide-react'
 import { Avatar } from '@/components/Avatar'
 import { staggerDelay } from '@/lib/hooks'
 import { skillImage } from '@/lib/skillImages'
-import { whereLabel } from '@/lib/where'
 import { cn } from '@/lib/utils'
 import type { Skill } from '@/types'
 
 interface Props {
   skill: Skill
-  distance: number | null
   index: number
   saved: boolean
   onToggleSave: (id: number) => void
@@ -29,7 +27,9 @@ function YoursChip() {
 }
 
 function Rating({ skill, className }: { skill: Skill; className?: string }) {
-  const { rating_avg, rating_count } = skill.user
+  // This skill's own reviews, so a new skill shows no rating until someone has reviewed it.
+  const rating_avg = skill.rating_avg ?? null
+  const rating_count = skill.rating_count ?? 0
   if (!rating_avg) {
     return <span className={cn('text-xs font-semibold', className)}>New helper</span>
   }
@@ -64,10 +64,11 @@ function SaveButton({ skill, saved, onToggleSave }: Pick<Props, 'skill' | 'saved
   )
 }
 
-export function SkillCard({ skill, distance, index, saved, onToggleSave, featured = false, mine = false }: Props) {
+export function SkillCard({ skill, index, saved, onToggleSave, featured = false, mine = false }: Props) {
   const style = { '--delay': staggerDelay(index) } as CSSProperties
   const image = skillImage(skill)
-  const where = whereLabel(skill.user.area, distance)
+  // The same area and country the member sees on their own profile.
+  const where = skill.user.area ? `${skill.user.area.name}, ${skill.user.area.country_name}` : ''
 
   if (featured) {
     return (
@@ -104,7 +105,7 @@ export function SkillCard({ skill, distance, index, saved, onToggleSave, feature
           </h3>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex items-center gap-3">
-              <Avatar name={skill.user.name} size={48} className="ring-2 ring-white/30" />
+              <Avatar name={skill.user.name} src={skill.user.avatar_url} size={48} className="ring-2 ring-white/30" />
               <div>
                 <p className="text-[15px] font-bold">{skill.user.name}</p>
                 <p className="flex items-center gap-1 text-[13px] text-wine-on-muted">
@@ -163,7 +164,7 @@ export function SkillCard({ skill, distance, index, saved, onToggleSave, feature
         </h3>
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2.5">
-            <Avatar name={skill.user.name} size={38} />
+            <Avatar name={skill.user.name} src={skill.user.avatar_url} size={38} />
             <div className="min-w-0">
               <p className="truncate text-[13px] font-bold">{skill.user.name}</p>
               <p className="truncate text-xs text-muted-foreground">{where}</p>

@@ -36,6 +36,7 @@ class SkillController extends Controller
 
         $skills = Skill::query()
             ->listable()
+            ->withSkillRating()
             ->with(['category', 'user.area.country'])
             // Your own live skills are listed too, like a social feed; the app labels them "Yours".
             ->when(! empty($data['category']), fn ($q) => $q->whereHas('category', fn ($c) => $c->where('slug', $data['category'])))
@@ -63,9 +64,11 @@ class SkillController extends Controller
             abort(404, 'This skill is no longer available.');
         }
 
-        $skill->load(['category', 'user.area.country']);
+        $skill = Skill::query()->withSkillRating()->with(['category', 'user.area.country'])->findOrFail($skill->id);
+        // Only the reviews from sessions of this skill; the helper's other skills have their own.
         $reviews = $helper->reviewsReceived()
             ->where('status', ReviewStatus::Visible->value)
+            ->whereHas('helpRequest', fn ($q) => $q->where('skill_id', $skill->id))
             ->with(['reviewer:id,name', 'reviewee:id,name'])
             ->latest()
             ->limit(50)

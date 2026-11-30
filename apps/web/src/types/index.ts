@@ -128,6 +128,9 @@ export interface Skill {
   report_count: number
   /** A picture the member uploaded. When empty, a picture is chosen from the title and category. */
   image_url?: string | null
+  /** Rating from the visible reviews of this skill only. Missing on some older responses. */
+  rating_avg?: number | null
+  rating_count?: number
 }
 
 export interface SkillInput {

@@ -346,7 +346,6 @@ export function BrowsePage() {
               <SkillCard
                 featured
                 skill={featured.skill}
-                distance={featured.distance}
                 index={0}
                 saved={saved.has(featured.skill.id)}
                 onToggleSave={toggleSave}
@@ -357,7 +356,6 @@ export function BrowsePage() {
               <SkillCard
                 key={item.skill.id}
                 skill={item.skill}
-                distance={item.distance}
                 index={i + (featured ? 1 : 0)}
                 saved={saved.has(item.skill.id)}
                 onToggleSave={toggleSave}

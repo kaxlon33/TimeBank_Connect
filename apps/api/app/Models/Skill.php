@@ -70,6 +70,23 @@ class Skill extends Model
             ->whereHas('user', fn (Builder $q) => $q->where('status', UserStatus::Active->value));
     }
 
+    /**
+     * Adds this skill's own rating: the visible reviews from sessions of this skill only.
+     * Sets skill_rating_count and skill_rating_avg on each row.
+     */
+    public function scopeWithSkillRating(Builder $query): Builder
+    {
+        $reviews = \App\Models\Review::query()
+            ->join('help_requests', 'help_requests.id', '=', 'reviews.help_request_id')
+            ->whereColumn('help_requests.skill_id', 'skills.id')
+            ->where('reviews.status', \App\Enums\ReviewStatus::Visible->value);
+
+        return $query
+            ->addSelect('skills.*')
+            ->selectSub((clone $reviews)->selectRaw('count(*)'), 'skill_rating_count')
+            ->selectSub((clone $reviews)->selectRaw('avg(reviews.rating)'), 'skill_rating_avg');
+    }
+
     /** Simple LIKE search on title and description (live search). */
     public function scopeSearch(Builder $query, ?string $term): Builder
     {

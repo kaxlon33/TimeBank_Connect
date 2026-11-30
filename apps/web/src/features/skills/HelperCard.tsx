@@ -21,7 +21,7 @@ export function HelperCard({ helper, distance }: { helper: PublicProfile; distan
     >
       <div aria-hidden="true" className="rings pointer-events-none absolute inset-0" />
       <div className="relative flex items-start justify-between gap-4">
-        <Avatar name={helper.name} size={76} className="ring-4 ring-white/15" />
+        <Avatar name={helper.name} src={helper.avatar_url} size={76} className="ring-4 ring-white/15" />
         <div className="text-right">
           <p className="numeral text-[56px] text-white">{Math.round(helper.trust_score)}</p>
           <p className="mt-1 text-xs font-semibold text-wine-on-muted">trust score</p>
