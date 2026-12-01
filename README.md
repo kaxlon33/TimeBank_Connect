@@ -20,7 +20,6 @@ Coursework project for Advanced Full Stack Development.
 ```
 apps/web    React + TypeScript single-page app (talks to the API)
 apps/api    Laravel REST API (MVC: models, controllers, services)
-docs        Design notes, ERD and architecture decisions
 ```
 
 ## Setup (Windows, XAMPP)
