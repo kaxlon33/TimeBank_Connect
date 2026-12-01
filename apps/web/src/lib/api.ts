@@ -210,9 +210,9 @@ export const api = {
     await refreshMember()
   },
 
-  /** Always succeeds, so nobody can use this to find out which emails have an account. */
-  async requestPasswordReset(email: string): Promise<{ email: string }> {
-    return post<{ email: string }>('/auth/forgot-password', { email: email.trim() })
+  /** Local sample only: saves a new password straight away. Sends no email. */
+  async setNewPassword(input: { email: string; password: string }): Promise<{ message: string }> {
+    return post<{ message: string }>('/auth/set-new-password', { email: input.email.trim(), password: input.password })
   },
 
   async resetPassword(input: { token: string; email: string; password: string }): Promise<void> {

@@ -26,6 +26,27 @@ class PasswordResetController extends Controller
         return response()->json(['email' => $data['email']]);
     }
 
+    /**
+     * Local sample only: the member types a new password and it is saved straight away.
+     * No email is sent. Refused outside the local environment.
+     */
+    public function setNewPassword(Request $request): JsonResponse
+    {
+        abort_unless(in_array(app()->environment(), ['local', 'testing'], true), 404);
+
+        $data = $request->validate([
+            'email' => ['required', 'string', 'email'],
+            'password' => ['required', 'string', \Illuminate\Validation\Rules\Password::min(8)],
+        ]);
+
+        $user = \App\Models\User::where('email', Str::lower($data['email']))->first();
+        if ($user) {
+            $user->forceFill(['password' => Hash::make($data['password']), 'remember_token' => Str::random(60)])->save();
+        }
+
+        return response()->json(['message' => 'If an account exists for that email, its password has been changed.']);
+    }
+
     public function reset(Request $request): JsonResponse
     {
         $data = $request->validate([

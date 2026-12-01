@@ -10,6 +10,7 @@ use Database\Seeders\CountrySeeder;
 use Database\Seeders\SettingSeeder;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Tests\TestCase;
@@ -159,6 +160,21 @@ class AuthTest extends TestCase
 
         Notification::assertSentTo($user, ResetPassword::class);
         Notification::assertCount(1);
+    }
+
+    public function test_the_local_sample_sets_a_new_password_straight_away(): void
+    {
+        $user = User::factory()->create(['email' => 'sam@example.test', 'password' => 'old-password']);
+
+        $this->postJson('/api/auth/set-new-password', ['email' => 'sam@example.test', 'password' => 'brand-new-pass'])->assertOk();
+
+        $this->assertTrue(Hash::check('brand-new-pass', $user->fresh()->password));
+    }
+
+    public function test_the_local_sample_answers_the_same_for_unknown_emails(): void
+    {
+        $this->postJson('/api/auth/set-new-password', ['email' => 'ghost@example.test', 'password' => 'brand-new-pass'])
+            ->assertOk();
     }
 
     public function test_a_valid_reset_token_sets_a_new_password(): void

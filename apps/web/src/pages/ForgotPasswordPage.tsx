@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, Loader2, MailCheck } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Loader2 } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { AuthScene } from '@/features/auth/AuthScene'
 import { api, ApiError } from '@/lib/api'
@@ -8,9 +8,10 @@ import { describedBy } from '@/lib/forms'
 
 export function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const [sentTo, setSentTo] = useState<string | null>(null)
+  const [done, setDone] = useState(false)
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -18,11 +19,16 @@ export function ForgotPasswordPage() {
       setError('Enter the email you signed up with.')
       return
     }
+    if (password.length < 8) {
+      setError('The new password must be at least 8 characters.')
+      return
+    }
     setError(null)
     setBusy(true)
     try {
-      const res = await api.requestPasswordReset(email)
-      setSentTo(res.email)
+      await api.setNewPassword({ email, password })
+      setDone(true)
+      setPassword('')
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.')
     } finally {
@@ -35,43 +41,30 @@ export function ForgotPasswordPage() {
       verbs={['Gain', 'Earn', 'Save']}
       headlineLabel="Forgot your password? We will help you back in."
       secondLine="We will help you back in."
-      intro="Enter your email and we will send you a link to choose a new password."
+      intro="Type your email and a new password. The password is changed straight away."
       headerLink={{ to: '/login', hint: 'Remembered it?', label: 'Log in' }}
       cardLabelledBy="forgot-title"
     >
-      {sentTo ? (
+      {done ? (
         <div role="status">
           <span className="grid size-14 place-items-center rounded-2xl bg-primary-soft text-wine-700">
-            <MailCheck className="size-7" aria-hidden="true" />
+            <CheckCircle2 className="size-7" aria-hidden="true" />
           </span>
           <h2 id="forgot-title" className="mt-4 text-3xl">
-            Check your email
+            Password changed
           </h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            If an account exists for <span className="font-bold text-foreground">{sentTo}</span>, we have sent a link to choose a new
-            password. It works for one hour.
-          </p>
-
-          {import.meta.env.DEV ? (
-            <div className="mt-5 rounded-2xl bg-primary-soft p-4">
-              <p className="text-xs font-bold tracking-[0.08em] text-wine-700 uppercase">Local development only</p>
-              <p className="mt-1 text-sm text-wine-800">
-                No real email is sent here. Laravel writes the message, with the reset link, to{' '}
-                <code>apps/api/storage/logs/laravel.log</code>.
-              </p>
-            </div>
-          ) : null}
-
-          <button type="button" onClick={() => setSentTo(null)} className="mt-5 text-sm font-semibold text-wine-700 hover:underline">
-            Use a different email
-          </button>
+          <p className="mt-2 text-sm text-muted-foreground">You can now log in with your new password.</p>
+          <Link to="/login" className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-wine-700 hover:underline">
+            <ArrowLeft className="size-4 rotate-180" aria-hidden="true" />
+            Go to log in
+          </Link>
         </div>
       ) : (
         <>
           <h2 id="forgot-title" className="text-3xl">
             Forgot your password?
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">No problem. We will email you a link to reset it.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Local sample: no email is sent.</p>
 
           <form onSubmit={submit} noValidate className="mt-6 space-y-4">
             <div>
@@ -98,13 +91,34 @@ export function ForgotPasswordPage() {
                 </p>
               ) : null}
             </div>
+            <div>
+              <label htmlFor="forgot-password" className="mb-1.5 block text-sm font-semibold">
+                New password
+              </label>
+              <Input
+                id="forgot-password"
+                type="password"
+                autoComplete="new-password"
+                placeholder="At least 8 characters"
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value)
+                  setError(null)
+                }}
+              />
+            </div>
+            {error ? (
+              <p id="forgot-error" role="alert" className="text-sm font-semibold text-destructive">
+                {error}
+              </p>
+            ) : null}
             <button
               type="submit"
               disabled={busy}
               className="press flex h-13 w-full items-center justify-center rounded-[14px] bg-wine-700 text-base font-bold text-wine-on transition-colors hover:bg-wine-600 disabled:opacity-70"
             >
               {busy ? <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" /> : null}
-              {busy ? 'Sending…' : 'Send me the link'}
+              {busy ? 'Saving…' : 'Change password'}
             </button>
           </form>
 
