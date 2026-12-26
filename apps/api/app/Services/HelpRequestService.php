@@ -14,8 +14,8 @@ use Illuminate\Validation\ValidationException;
  * The life cycle of a help request (see App\Enums\RequestStatus):
  *
  *   pending -> accepted | declined | cancelled
- *   accepted -> awaiting_confirmation (helper marks the session done) | cancelled
- *   awaiting_confirmation -> completed (requester confirms, credits move) | cancelled
+ *   accepted -> awaiting_confirmation (helper marks the session done)
+ *   awaiting_confirmation -> completed (requester confirms, credits move)
  *
  * Every change locks the request row first, so two clicks or two tabs cannot both win,
  * and a request that has already moved on answers 409.
@@ -130,15 +130,15 @@ class HelpRequestService
         });
     }
 
-    /** Before it is accepted only the requester can cancel (the helper declines). After that either side can. */
+    /** Only the requester can cancel, and only while the helper has not answered yet. Once accepted, nobody can cancel. */
     public function cancel(int $id, User $actor, ?string $reason = null): HelpRequest
     {
         return DB::transaction(function () use ($id, $actor, $reason) {
             $r = $this->lock($id);
             $this->mustBeParticipant($r, $actor);
-            $this->mustBe($r, [RequestStatus::Pending, RequestStatus::Accepted, RequestStatus::AwaitingConfirmation]);
+            $this->mustBe($r, [RequestStatus::Pending]);
 
-            if ($r->status === RequestStatus::Pending && $r->requester_id !== $actor->id) {
+            if ($r->requester_id !== $actor->id) {
                 abort(403, 'Decline the request instead of cancelling it.');
             }
 

@@ -5,8 +5,8 @@ namespace App\Enums;
 /**
  * Help request life cycle:
  * pending -> accepted | declined | cancelled
- * accepted -> awaiting_confirmation (provider marks "session done") | cancelled
- * awaiting_confirmation -> completed (requester confirms; credits move) | cancelled
+ * accepted -> awaiting_confirmation (provider marks "session done")
+ * awaiting_confirmation -> completed (requester confirms; credits move)
  */
 enum RequestStatus: string
 {

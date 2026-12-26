@@ -128,11 +128,17 @@ class HelpRequestTest extends HelpRequestTestCase
         $this->as($this->alice)->postJson("/api/help-requests/{$id}/cancel")->assertStatus(409);
     }
 
-    public function test_either_side_can_cancel_after_acceptance(): void
+    public function test_nobody_can_cancel_once_the_helper_has_accepted(): void
     {
         $id = $this->ask();
         $this->as($this->bob)->postJson("/api/help-requests/{$id}/accept")->assertOk();
-        $this->as($this->bob)->postJson("/api/help-requests/{$id}/cancel")->assertOk()->assertJsonPath('data.status', 'cancelled');
+
+        $this->as($this->alice)->postJson("/api/help-requests/{$id}/cancel")->assertStatus(409);
+        $this->as($this->bob)->postJson("/api/help-requests/{$id}/cancel")->assertStatus(409);
+
+        $this->as($this->bob)->postJson("/api/help-requests/{$id}/mark-done")->assertOk();
+        $this->as($this->alice)->postJson("/api/help-requests/{$id}/cancel")->assertStatus(409);
+        $this->assertSame('awaiting_confirmation', HelpRequest::query()->findOrFail($id)->status->value);
     }
 
     public function test_a_stranger_cannot_touch_someone_elses_request(): void

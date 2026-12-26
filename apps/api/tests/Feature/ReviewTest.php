@@ -82,14 +82,14 @@ class ReviewTest extends HelpRequestTestCase
         $this->assertLessThanOrEqual(100, (float) $this->bob->fresh()->trust_score);
     }
 
-    public function test_a_helper_who_cancels_after_saying_yes_loses_reliability(): void
+    public function test_a_helper_cannot_walk_away_after_saying_yes(): void
     {
         $before = (float) $this->bob->fresh()->trust_score;
         $id = $this->ask();
         $this->as($this->bob)->postJson("/api/help-requests/{$id}/accept")->assertOk();
-        $this->as($this->bob)->postJson("/api/help-requests/{$id}/cancel")->assertOk();
+        $this->as($this->bob)->postJson("/api/help-requests/{$id}/cancel")->assertStatus(409);
 
-        $this->assertLessThan($before, (float) $this->bob->fresh()->trust_score);
+        $this->assertEquals($before, (float) $this->bob->fresh()->trust_score);
     }
 
     public function test_badges_are_awarded_once(): void

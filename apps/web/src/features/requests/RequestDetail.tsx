@@ -133,12 +133,7 @@ export function RequestDetail({ request: r, box, balance, busy, error, onAction,
       )
       note = `Accept to start. You earn ${formatCredits(r.credits)} ${r.credits === 1 ? 'credit' : 'credits'} when ${first} confirms.`
     } else if (r.status === 'accepted') {
-      actions = (
-        <>
-          {btn('mark_done', 'primary', 'Mark session done', <Check className="size-[18px]" aria-hidden="true" />)}
-          {btn('cancel', 'ghost', 'Cancel')}
-        </>
-      )
+      actions = btn('mark_done', 'primary', 'Mark session done', <Check className="size-[18px]" aria-hidden="true" />)
       note = `Once you have helped ${first}, mark it done so they can confirm.`
     } else if (r.status === 'awaiting_confirmation') {
       note = `Waiting for ${first} to confirm. Your credits arrive as soon as they do.`
@@ -147,8 +142,7 @@ export function RequestDetail({ request: r, box, balance, busy, error, onAction,
     actions = btn('cancel', 'ghost', 'Cancel request')
     note = `Waiting for ${first} to reply.`
   } else if (r.status === 'accepted') {
-    actions = btn('cancel', 'ghost', 'Cancel request')
-    note = `${first} accepted. After your session they will mark it done and you confirm.`
+    note = `${first} accepted, so this request can no longer be cancelled. After your session they will mark it done and you confirm.`
   } else if (r.status === 'awaiting_confirmation') {
     actions = btn(
       'confirm',
