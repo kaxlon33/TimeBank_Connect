@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AppSetting;
 use App\Models\Area;
 use App\Models\Country;
 use App\Models\Skill;
@@ -18,6 +19,97 @@ class SuggestedHelperTest extends HelpRequestTestCase
         $skill->save();
 
         return $skill;
+    }
+
+    /** Save matching settings the way the admin Settings page does. Anything not given lets everybody through. */
+    private function matching(array $weights = [], int $maxKm = 200, int $minScore = 0, int $maxResults = 50): void
+    {
+        $weights += ['skill' => 0, 'location' => 0, 'availability' => 0, 'reputation' => 0];
+
+        AppSetting::updateOrCreate(['key' => 'matching'], ['value' => [
+            'weights' => $weights, 'max_distance_km' => $maxKm, 'min_score' => $minScore, 'max_results' => $maxResults,
+        ]]);
+    }
+
+    /** Puts the base skill in "repairs" and returns another repairs helper. */
+    private function helper(string $name, string $title = 'Wheel truing', array $attributes = []): \App\Models\User
+    {
+        $repairs = SkillCategory::query()->where('slug', 'repairs')->firstOrFail();
+        $this->skill->forceFill(['category_id' => $repairs->id])->save();
+
+        $user = $this->member($name, 0);
+        $user->forceFill($attributes)->save();
+        $this->offer($user, $repairs, $title);
+
+        return $user;
+    }
+
+    private function suggestedIds(): array
+    {
+        return array_column($this->as($this->alice)->getJson("/api/skills/{$this->skill->id}/helpers")->assertOk()->json('data'), 'id');
+    }
+
+    public function test_helpers_beyond_the_maximum_distance_are_left_out(): void
+    {
+        $this->seed(CountrySeeder::class);
+        $gb = Country::query()->where('code', 'GB')->firstOrFail();
+        $here = Area::query()->create(['country_id' => $gb->id, 'name' => 'Here', 'latitude' => 51.5, 'longitude' => -0.1]);
+        $far = Area::query()->create(['country_id' => $gb->id, 'name' => 'Far', 'latitude' => 51.7, 'longitude' => -0.1]); // about 22 km
+        $this->alice->forceFill(['area_id' => $here->id])->save();
+        $distant = $this->helper('Dee Far', attributes: ['area_id' => $far->id]);
+
+        $this->matching(['location' => 100], maxKm: 10);
+        $this->assertNotContains($distant->id, $this->suggestedIds());
+
+        $this->matching(['location' => 100], maxKm: 30);
+        $this->assertContains($distant->id, $this->suggestedIds());
+    }
+
+    public function test_helpers_below_the_minimum_score_are_left_out(): void
+    {
+        $strong = $this->helper('Sam Strong', attributes: ['trust_score' => 90]);
+        $weak = $this->helper('Wes Weak', attributes: ['trust_score' => 20]);
+
+        $this->matching(['reputation' => 100], minScore: 50);
+        $ids = $this->suggestedIds();
+
+        $this->assertContains($strong->id, $ids);
+        $this->assertNotContains($weak->id, $ids);
+    }
+
+    public function test_only_the_chosen_number_of_helpers_is_shown(): void
+    {
+        $this->helper('One Helper');
+        $this->helper('Two Helper');
+
+        $this->matching(['reputation' => 100], maxResults: 2);
+
+        $this->assertCount(2, $this->suggestedIds()); // Bob is a third candidate
+    }
+
+    public function test_the_weights_decide_who_comes_first(): void
+    {
+        $trusted = $this->helper('Tia Trusted', attributes: ['trust_score' => 90]);
+        $free = $this->helper('Fay Free', attributes: ['trust_score' => 10]);
+        $free->availabilitySlots()->create(['weekday' => 1, 'start_time' => '09:00', 'end_time' => '12:00']);
+
+        $this->matching(['reputation' => 100]);
+        $this->assertSame($trusted->id, $this->suggestedIds()[0]);
+
+        $this->matching(['availability' => 100]);
+        $this->assertSame($free->id, $this->suggestedIds()[0]);
+    }
+
+    public function test_a_closer_skill_title_scores_higher_on_skill_match(): void
+    {
+        $other = $this->helper('Ola Other', 'Wheel truing', ['trust_score' => 90]);
+        $similar = $this->helper('Sid Similar', 'Bike tune-up', ['trust_score' => 10]);
+
+        $this->matching(['skill' => 100]);
+        $rows = collect($this->as($this->alice)->getJson("/api/skills/{$this->skill->id}/helpers")->assertOk()->json('data'))->keyBy('id');
+
+        $this->assertSame(100, $rows[$similar->id]['score']);
+        $this->assertSame(50, $rows[$other->id]['score']);
     }
 
     public function test_the_closest_most_trusted_and_available_helper_comes_first(): void
@@ -40,6 +132,9 @@ class SuggestedHelperTest extends HelpRequestTestCase
         $dan = $this->member('Dan Distant', 0);
         $dan->forceFill(['trust_score' => 20, 'last_active_at' => now()->subMonths(4)])->save();
         $this->offer($dan, $category, 'Wheel truing');
+
+        // Let weak matches through, so Dan can be compared with Carol.
+        $this->matching(['skill' => 40, 'location' => 25, 'availability' => 15, 'reputation' => 20]);
 
         $ranked = $this->as($this->alice)->getJson("/api/skills/{$this->skill->id}/helpers")->assertOk()->json('data');
 

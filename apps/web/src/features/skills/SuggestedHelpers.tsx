@@ -17,7 +17,7 @@ export function SuggestedHelpers({ skillId }: { skillId: ID }) {
         <h2 id="suggested-helpers-title" className="font-heading text-2xl font-bold tracking-[-0.03em]">
           Other helpers you could ask
         </h2>
-        <p className="mt-1 text-sm text-muted-foreground">Members who offer something similar, ranked by distance, trust and availability.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Members who offer something similar, ranked by skill, distance, availability and reputation.</p>
       </div>
 
       {helpers.status === 'loading' ? (
@@ -31,7 +31,7 @@ export function SuggestedHelpers({ skillId }: { skillId: ID }) {
           We could not load suggestions right now.
         </p>
       ) : helpers.data.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No other helpers offer this yet.</p>
+        <p className="text-sm text-muted-foreground">No helpers match this near you yet.</p>
       ) : (
         <ul className="space-y-3">
           {helpers.data.map((h) => (

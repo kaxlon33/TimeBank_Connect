@@ -54,10 +54,7 @@ class AdminSettingsController extends Controller
     {
         return [
             'starter_credit' => (float) AppSetting::getValue('starter_credit', 3),
-            'matching' => AppSetting::getValue('matching', [
-                'weights' => ['skill' => 40, 'location' => 25, 'availability' => 15, 'reputation' => 20],
-                'max_distance_km' => 25, 'min_score' => 30, 'max_results' => 10,
-            ]),
+            'matching' => AppSetting::matching(),
         ];
     }
 }
